@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="theme-color" content="#2b1430" />
+  <meta name="color-scheme" content="dark" />
+  <title>Duelo Aristocrático</title>
+
+  <!-- SDK de Telegram Web Apps -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Tipografías: Cinzel Decorative (títulos ornamentales) + Cormorant
+       Garamond (texto noble) + Bangers (onomatopeyas cómicas de los golpes) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bangers&family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- ════ Salón: papel tapiz damasco pastel ════ -->
+    <div class="scene" aria-hidden="true">
+      <div class="damask"></div>
+      <div class="spotlight"></div>
+      <div class="drape drape-l"></div>
+      <div class="drape drape-r"></div>
+      <div class="floor"></div>
+    </div>
+
+    <!-- ════ Lienzo del juego (la rival, en primera persona) ════ -->
+    <canvas id="game"></canvas>
+
+    <!-- ════ Texturas ════ -->
+    <div class="grain" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <!-- Destello rojo de peligro (telegrafía del golpe) -->
+    <div class="danger-vig" id="dangerVig" aria-hidden="true"></div>
+
+    <!-- ════ HUD ════ -->
+    <div class="hud" id="hud">
+      <div class="hud-top">
+        <div class="lives" id="lives" title="Dignidad">
+          <span class="rose">🌹</span><span class="rose">🌹</span><span class="rose">🌹</span>
+        </div>
+        <div class="hud-best"><span>RÉCORD</span><b id="hudBest">0</b></div>
+      </div>
+      <div class="score-wrap">
+        <div class="score-num" id="score">0</div>
+        <div class="score-label">rivales derrotadas</div>
+      </div>
+    </div>
+
+    <!-- Onomatopeya cómica (¡PLAF!) -->
+    <div class="sfx" id="sfx" aria-hidden="true"></div>
+    <!-- Cartel de acción (¡ESQUIVÁ! / ¡AHORA!) -->
+    <div class="cue" id="cue" aria-hidden="true"></div>
+
+    <!-- ════ Botones de combate ════ -->
+    <div class="controls" id="controls" aria-hidden="true">
+      <button class="cbtn dodge" id="dodgeBtn">
+        <span class="cbtn-ico">💨</span>
+        <span class="cbtn-tx">ESQUIVAR</span>
+      </button>
+      <button class="cbtn slap" id="slapBtn">
+        <span class="cbtn-ico">✋</span>
+        <span class="cbtn-tx">CACHETADA</span>
+      </button>
+    </div>
+
+    <!-- ════ Pantalla de inicio ════ -->
+    <section class="screen start show" id="startScreen">
+      <div class="orn-bg">❧</div>
+      <div class="screen-inner">
+        <div class="crest">⚜</div>
+        <p class="kicker">UN ASUNTO DE HONOR</p>
+        <h1 class="logo">Duelo<br /><span>Aristocrático</span></h1>
+        <p class="hello" id="hello">Una dama tras otra exigirá satisfacción. Esquivá su bofetada… y devolvé el golpe.</p>
+        <button class="btn btn-primary" id="playBtn">Comenzar el duelo</button>
+        <p class="hint"><b>Esperá</b> el destello rojo, tocá <b>ESQUIVAR</b>, y cuando quede aturdida, ¡<b>CACHETADA</b>!</p>
+        <button class="btn btn-ghost" id="boardBtnStart">🏆 Salón de Honor · Top 20</button>
+      </div>
+    </section>
+
+    <!-- ════ Pantalla de fin de partida ════ -->
+    <section class="screen over" id="overScreen">
+      <div class="orn-bg dim">✠</div>
+      <div class="screen-inner">
+        <p class="kicker over-kicker">HONOR MANCILLADO</p>
+        <h2 class="over-title">Derrota</h2>
+        <div class="result">
+          <div class="result-box">
+            <span>RIVALES</span>
+            <b id="finalScore">0</b>
+          </div>
+          <div class="result-box alt">
+            <span>RÉCORD</span>
+            <b id="finalBest">0</b>
+          </div>
+        </div>
+        <p class="save-state" id="saveState"></p>
+        <div class="over-actions">
+          <button class="btn btn-primary" id="retryBtn">Exigir revancha</button>
+          <button class="btn btn-ghost" id="boardBtnOver">🏆 Salón de Honor</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════ Tabla de clasificación ════ -->
+    <section class="screen board" id="boardScreen">
+      <div class="board-inner">
+        <header class="board-head">
+          <div>
+            <p class="board-jp">SALÓN DE HONOR</p>
+            <h2>TOP <span>20</span></h2>
+            <p class="board-scope" id="boardScope"></p>
+          </div>
+          <button class="board-close" id="boardClose" aria-label="Cerrar">✕</button>
+        </header>
+
+        <div class="board-body" id="boardBody">
+          <div class="loader" id="boardLoader"><span></span><span></span><span></span></div>
+          <div class="podium" id="podium"></div>
+          <ol class="ranklist" id="ranklist"></ol>
+          <div class="board-empty" id="boardEmpty" hidden>
+            Aún nadie ha defendido su honor.<br />Sé la primera leyenda del salón.
+          </div>
+        </div>
+
+        <div class="you-row" id="youRow" hidden></div>
+      </div>
+    </section>
+
+    <!-- ════ Aviso flotante ════ -->
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script src="game.js" defer></script>
+</body>
+</html>

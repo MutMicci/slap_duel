@@ -1,0 +1,13 @@
+{
+  "name": "duelo-aristocratico",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Duelo de cachetadas aristocrático para Telegram Web App, con leaderboard en Vercel KV (base compartida por gameId).",
+  "type": "module",
+  "engines": {
+    "node": "20.x"
+  },
+  "dependencies": {
+    "@vercel/kv": "^3.0.0"
+  }
+}
